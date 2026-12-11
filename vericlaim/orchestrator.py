@@ -4,9 +4,10 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-from .arbiter import arbitrate
+from .arbiter import FRAUD_REVIEW_THRESHOLD, arbitrate
 from .damage_comparison import compare_damage
 from .evidence import CitationError, EvidenceStore, evidence
+from .execution import Execution
 from .extractors import (
     Claim,
     Estimate,
@@ -26,6 +27,15 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 PACK = DATA / "synthetic-dataset"
 CONTRACT = PACK / "contracts/auto-policy-synthetic.md"
 MATERIAL_DIFFERENCE = Decimal("0.25")
+SIGNAL_WEIGHT = 0.5
+
+
+def fraud_rules() -> dict[str, float]:
+    return {
+        "amount_ratio": float(MATERIAL_DIFFERENCE),
+        "weight": SIGNAL_WEIGHT,
+        "threshold": FRAUD_REVIEW_THRESHOLD,
+    }
 
 
 def locate_inputs(path: Path, policies: Path | None, contract: Path | None) -> Dossier:
@@ -199,20 +209,34 @@ def analyze_photos(
     return facts, observations, issues
 
 
-def cross_check(claim: Claim, quote: Estimate | None) -> list[str]:
-    issues = []
-    if quote is None:
-        return issues
-    if quote.quote_date < claim.incident.date:
-        issues.append(
-            f"Quote date {quote.quote_date} precedes incident date {claim.incident.date}."
-        )
-    difference = abs(claim.estimated_amount_eur - quote.amount_eur)
-    if difference and difference >= quote.amount_eur * MATERIAL_DIFFERENCE:
-        issues.append(
-            f"Declared {claim.estimated_amount_eur} EUR versus quoted {quote.amount_eur} EUR."
-        )
-    return issues
+def cross_check(claim: Claim, quote: Estimate | None) -> tuple[list[str], list[dict]]:
+    discrepancy_by_rule = {}
+    if quote is not None:
+        if quote.quote_date < claim.incident.date:
+            discrepancy_by_rule["date"] = f"Quote date {quote.quote_date} precedes incident date {claim.incident.date}."
+        difference = abs(claim.estimated_amount_eur - quote.amount_eur)
+        if difference and difference >= quote.amount_eur * MATERIAL_DIFFERENCE:
+            discrepancy_by_rule["amount"] = (
+                f"Declared {claim.estimated_amount_eur} EUR versus quoted {quote.amount_eur} EUR."
+            )
+    reason = None
+    if claim.incident.type != "collision":
+        reason = "not_collision"
+    elif quote is None:
+        reason = "missing_estimate"
+    checks = []
+    for key in ("date", "amount"):
+        discrepancy = discrepancy_by_rule.get(key)
+        trigger = bool(discrepancy and not reason)
+        checks.append({
+            "id": key,
+            "status": "skipped" if reason else "triggered" if trigger else "clear",
+            "points": SIGNAL_WEIGHT if trigger else 0,
+            "reason": reason,
+            "detail": discrepancy,
+            "evidence_ids": ["ev-form", "ev-estimate" if quote else "ev-estimate-status"],
+        })
+    return list(discrepancy_by_rule.values()), checks
 
 
 def build_store(
@@ -224,8 +248,16 @@ def build_store(
     batch: bool,
     report: list[dict] | None,
     vision: OllamaVision | None = None,
+    execution: Execution | None = None,
 ) -> EvidenceStore:
-    claim, embedded = extract_form(raw)
+    execution = execution or Execution(False)
+
+    def validated_form():
+        if not isinstance(raw, dict):
+            raise ValueError("Expected a claim object")
+        return extract_form(raw)
+
+    claim, embedded = execution.measure("form", validated_form)
     incident = claim.incident
     facts = [
         evidence(
@@ -262,10 +294,14 @@ def build_store(
             )
         )
 
-    files = dossier.attachments(claim, batch)
-    quote, document, quote_text = route_attachments(files, dossier.folder, form_ref, report)
+    files = execution.measure("dispatch", dossier.attachments, claim, batch)
+    quote, document, quote_text = execution.measure(
+        "documents", route_attachments, files, dossier.folder, form_ref, report
+    )
+    execution.annotate("documents", "ok" if quote else "warning", evidence_id=document["evidence_id"])
     facts.append(document)
-    discrepancies = cross_check(claim, quote)
+    discrepancies, execution.fraud_checks = execution.measure("fraud", cross_check, claim, quote)
+    execution.annotate("fraud", "warning" if any(check["points"] for check in execution.fraud_checks) else "ok")
     issues = discrepancies.copy()
     # C-02 excludes a non-collision mechanical failure independently of a repair quote.
     # Retain any quote discrepancies for audit, but only score them for collisions.
@@ -301,11 +337,14 @@ def build_store(
         "claim_id": claim.claim_id,
         "domain": claim.domain,
         "evidences": facts,
-        "fraud": {"score": 0.5 * len(signals), "signals": signals},
+        "fraud": {"score": SIGNAL_WEIGHT * len(signals), "signals": signals},
         "consistency": {"status": status, "issues": issues},
     }
     if vision and any(doc.role == "damage_photo" for doc in files.values()):
-        photo_facts, observations, photo_issues = analyze_photos(files, dossier.folder, report, vision)
+        photo_facts, observations, photo_issues = execution.measure(
+            "vision", analyze_photos, files, dossier.folder, report, vision
+        )
+        execution.annotate("vision", "warning" if photo_issues else "ok")
         facts.extend(photo_facts)
         description = incident.description or ""
         store["damage_comparison"] = {
@@ -316,7 +355,7 @@ def build_store(
             ),
             "issues": photo_issues,
         }
-    return EvidenceStore(store)
+    return execution.measure("evidence", EvidenceStore, store)
 
 
 def run(
@@ -325,36 +364,52 @@ def run(
     contract_path: Path | None = None,
     *,
     vision: OllamaVision | None = None,
+    trace: bool = False,
 ) -> list[dict]:
     """Process a dossier directory, a JSON form, or the existing JSON batch."""
-    return process(locate_inputs(claims_path, policies_path, contract_path), vision=vision)
+    shared = Execution(trace)
+    dossier = shared.measure("discover", locate_inputs, claims_path, policies_path, contract_path)
+    return process(dossier, vision=vision, trace=trace, shared=shared)
 
 
-def process(dossier: Dossier, *, vision: OllamaVision | None = None) -> list[dict]:
-    records = json.loads(dossier.form.read_text(encoding="utf-8-sig"))
+def process(
+    dossier: Dossier, *, vision: OllamaVision | None = None, trace: bool = False, shared: Execution | None = None,
+) -> list[dict]:
+    shared = shared or Execution(trace)
+
+    def load_sources():
+        return (
+            json.loads(dossier.form.read_text(encoding="utf-8-sig")),
+            read_policies(dossier.policies) if dossier.policies else {},
+            read_clauses(dossier.contract),
+        )
+
+    records, policies, clauses = shared.measure("sources", load_sources)
     batch = isinstance(records, list)
     if not batch:
         records = [records]
     if not records:
         raise ValueError("Empty claim batch")
-    policies = read_policies(dossier.policies) if dossier.policies else {}
-    clauses = read_clauses(dossier.contract)
+    for stage in shared.stages:
+        stage["shared"] = True
 
     results = []
     form_name = dossier.form.relative_to(dossier.folder).as_posix()
     for index, raw in enumerate(records):
+        execution = Execution(trace, shared.stages)
         form_ref = form_name + (f"#/{index}" if batch else "#")
         report = dossier.inventory()
         try:
-            if not isinstance(raw, dict):
-                raise ValueError("Expected a claim object")
-            store = build_store(raw, form_ref, dossier, policies, clauses, len(records) > 1, report, vision)
-            decision = arbitrate(store)
+            store = build_store(raw, form_ref, dossier, policies, clauses, len(records) > 1, report, vision, execution)
+            decision = execution.measure("decision", arbitrate, store)
             result = {"decision": decision, "evidence_store": store.document}
         except ValueError as error:
             state = "citation_invalid" if isinstance(error, CitationError) else "invalid_input"
             result = {"source_ref": form_ref, "error": state, "reason": str(error)}
         if report is not None:
             result["documents"] = sorted(report, key=lambda item: item["path"])
+        if trace:
+            result["execution"] = execution.report()
+            result["execution"]["rules"] = fraud_rules()
         results.append(result)
     return results

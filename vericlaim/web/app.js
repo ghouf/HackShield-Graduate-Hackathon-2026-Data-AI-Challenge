@@ -70,7 +70,7 @@ const human = s => s.charAt(0).toUpperCase() + s.slice(1).replaceAll("_", " ");
 const base = path => path.split("/").pop();
 const key = fact => fact.attributes.clause_id || fact.evidence_id;
 const title = fact => titles[key(fact)] || (fact.source_type === "image" ? base(fact.source_ref) : key(fact));
-const state = {rows: [], index: 0, sample: false, images: new Map(), loading: false};
+const state = {rows: [], index: 0, sample: false, images: new Map(), loading: false, failure: null, request: null};
 const row = () => state.rows[state.index];
 const facts = () => row().evidence_store?.evidences || [];
 const factByID = id => facts().find(f => key(f) === id);
@@ -238,7 +238,11 @@ function renderHeader(docs) {
       heading.add(new Option(item.decision?.claim_id || item.source_ref, i));
     });
     heading.selectedIndex = state.index;
-    heading.onchange = () => { state.index = heading.selectedIndex; render(); };
+    heading.onchange = () => {
+      state.index = heading.selectedIndex;
+      if (state.request) state.request[1] = state.index;
+      render();
+    };
   }
   const summary = h("div", "claim-meta",
     incident?.type ? h("span", "", icon("car"), human(incident.type)) : null,
@@ -312,21 +316,27 @@ function render() {
   $("#factsTab .count").textContent = facts().length;
   switchTab("files");
   $("#workspace").hidden = false;
+  window.dispatchEvent(new Event("vericlaim:run"));
 }
 
 function errorMessage(message) {
+  state.failure = message;
   $("#notice").replaceChildren(icon("warning"), h("span", "", message));
   $("#notice").hidden = false;
   $("#workspace").hidden = true;
+  window.dispatchEvent(new Event("vericlaim:run"));
 }
 async function analyze(url, index = 0, files = null) {
   if (state.loading) return;
   state.loading = true;
+  state.failure = null;
+  state.request = [url, index, files];
   $("#samples").open = false;
   $("#upload").disabled = true;
   $("#workspace").hidden = true;
   $("#notice").hidden = true;
   $("#busy").hidden = false;
+  window.dispatchEvent(new Event("vericlaim:run"));
   try {
     let options;
     if (files) {
@@ -337,7 +347,7 @@ async function analyze(url, index = 0, files = null) {
       if (body.size > 64 * 1024 * 1024) throw Error("Choose a folder under 64 MB.");
       options = {method: "POST", body};
     }
-    const response = await fetch(url, options);
+    const response = await fetch(url + "?trace=1", options);
     const data = await response.json();
     if (!response.ok) throw Error(data.error);
     for (const src of state.images.values()) URL.revokeObjectURL(src);
@@ -363,6 +373,7 @@ async function analyze(url, index = 0, files = null) {
     state.loading = false;
     $("#busy").hidden = true;
     $("#upload").disabled = false;
+    window.dispatchEvent(new Event("vericlaim:run"));
   }
 }
 function upload(files) {
@@ -434,4 +445,3 @@ $("#help").onclick = () => show("How to test a claim",
   h("h3", "", "3. Try a discrepancy"),
   h("p", "", "Copy the sample folder. In the copy of claim.json, change estimated_amount_eur to 1500, keep the €876 estimate, and upload the copy. The claim should go to fraud review."),
   h("p", "note", "Use synthetic data only. Keep attachments inside the folder. Up to 150 files and 64 MB per run. The first photo analysis may take a moment while Ollama loads the model."));
-analyze("/api/demo");

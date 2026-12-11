@@ -6,7 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
 from typing import BinaryIO
+from urllib.parse import urlsplit
 
+from .demo import benchmark_photo, evaluation, rejected_example, vision_benchmark
 from .orchestrator import DATA, PACK, run
 from .vision import OllamaVision
 
@@ -17,6 +19,9 @@ ASSETS = {
     "/": (WEB / "index.html", "text/html; charset=utf-8"),
     "/style.css": (WEB / "style.css", "text/css; charset=utf-8"),
     "/app.js": (WEB / "app.js", "text/javascript; charset=utf-8"),
+    "/demo.js": (WEB / "demo.js", "text/javascript; charset=utf-8"),
+    "/showcase.js": (WEB / "showcase.js", "text/javascript; charset=utf-8"),
+    "/demo.css": (WEB / "demo.css", "text/css; charset=utf-8"),
     "/shield.svg": (WEB / "shield.svg", "image/svg+xml"),
     "/overview.png": (DEMO / "photos/left-rear-overview.png", "image/png"),
     "/detail.png": (DEMO / "photos/left-rear-detail.png", "image/png"),
@@ -75,8 +80,8 @@ class ClaimServer(ThreadingHTTPServer):
 class ClaimHandler(BaseHTTPRequestHandler):
     timeout = 45
 
-    def analyze(self, folder: Path) -> list[dict]:
-        return run(folder, vision=getattr(self.server, "vision", None))
+    def analyze(self, folder: Path, *, trace=False) -> list[dict]:
+        return run(folder, vision=getattr(self.server, "vision", None), trace=trace)
 
     def local_request(self) -> bool:
         port = self.server.server_port
@@ -107,11 +112,24 @@ class ClaimHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Use the local VeriClaim address."}, 403)
             return
         try:
-            if self.path in ASSETS:
-                path, content_type = ASSETS[self.path]
+            url = urlsplit(self.path)
+            if url.path in ASSETS:
+                path, content_type = ASSETS[url.path]
                 self.send_body(200, path.read_bytes(), content_type)
-            elif self.path in {"/api/demo", "/api/cases"}:
-                self.send_json(self.analyze(DEMO if self.path == "/api/demo" else PACK))
+            elif url.path in {"/api/demo", "/api/cases"}:
+                self.send_json(self.analyze(DEMO if url.path == "/api/demo" else PACK, trace=url.query == "trace=1"))
+            elif url.path == "/api/evaluation":
+                self.send_json(evaluation())
+            elif url.path == "/api/vision-benchmark":
+                self.send_json(vision_benchmark())
+            elif url.path.startswith("/benchmark-photo/"):
+                path = benchmark_photo(url.path.removeprefix("/benchmark-photo/"))
+                if path and path.is_file():
+                    self.send_body(200, path.read_bytes(), "image/jpeg")
+                else:
+                    self.send_json({"error": "Local benchmark photo unavailable."}, 404)
+            elif url.path == "/api/error":
+                self.send_json(rejected_example())
             else:
                 self.send_json({"error": "Unknown resource."}, 404)
         except (ValueError, OSError) as exc:
@@ -121,7 +139,8 @@ class ClaimHandler(BaseHTTPRequestHandler):
         if not self.local_request():
             self.send_json({"error": "Use the local VeriClaim address."}, 403)
             return
-        if self.path != "/api/analyze":
+        url = urlsplit(self.path)
+        if url.path != "/api/analyze":
             self.send_json({"error": "Unknown resource."}, 404)
             return
         if self.headers.get("Content-Type") != UPLOAD_TYPE:
@@ -135,7 +154,7 @@ class ClaimHandler(BaseHTTPRequestHandler):
             with TemporaryDirectory(prefix="vericlaim-") as temp:
                 folder = Path(temp)
                 save_folder(self.rfile, length, folder)
-                rows = self.analyze(folder)
+                rows = self.analyze(folder, trace=url.query == "trace=1")
             self.send_json(rows)
         except json.JSONDecodeError as exc:
             self.send_json({"error": f"Invalid JSON at line {exc.lineno}, column {exc.colno}."}, 400)

@@ -4,6 +4,28 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+## Quick start
+
+Run from the repository root with Python 3.10 or later. These PowerShell commands create an isolated environment, install the dependencies, and run the complete synthetic claim.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m vericlaim data/CLM-SYN-057 --output results/demo-report.json
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m vericlaim.ui
+```
+
+On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` for the remaining commands. The [complete sample dossier](data/CLM-SYN-057/) includes a JSON claim, PDF estimate, policy, contract and two damage photos. The expected output is `covered`, routed `automatic`, with an eligible amount of **€626** and five resolvable citations. The document pipeline works without model weights or an API key.
+
+Open the [local demo](http://127.0.0.1:8765/). **Decision** shows the current result and reference-suite accuracy. **Evaluation** reruns the four cases. **Models** shows paired VehiDE classification and latency metrics. **Photo tests** compares saved predictions with annotations. Use **Run photo example** to open the execution graph and inspect the photo node. Local photo inference requires Ollama and `qwen3-vl:2b-instruct`.
+
+The [benchmark snapshot](results/vision-benchmark.json) contains the saved metrics and predictions for the showcased photos. The gallery reads the images from the notebook's local staged test directory for that run. If those files are absent, the gallery still displays the saved annotations and predictions. Follow the [VehiDE setup](data/vehide/README.md) to prepare the full dataset locally.
+
+### EvidenceStore contract
+
+The [JSON Schema](contracts/evidence-store.schema.json) defines `claim_id`, `domain`, `evidences`, `fraud` and `consistency`, with optional photo comparisons. The [EvidenceStore validator](vericlaim/evidence.py) checks the schema, indexes unique evidence IDs and policy clauses, and rejects unresolved citations. The arbiter consumes this validated structure. See the [sample EvidenceStore](data/sample-claim/expected-evidence-store.json) for a concrete record.
+
 ## Exécuter le MVP local
 
 Depuis la racine du dépôt, dans un environnement Python 3.10 ou plus récent, lancez les quatre dossiers synthétiques et les tests avec les commandes suivantes.

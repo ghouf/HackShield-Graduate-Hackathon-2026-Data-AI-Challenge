@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from vericlaim.demo import benchmark_photo
 from vericlaim.orchestrator import PACK, run
 from vericlaim.ui import DEMO, MAX_BYTES, UPLOAD_TYPE, ClaimHandler
 
@@ -43,6 +44,43 @@ def test_upload_matches_cli_and_preserves_nested_photo_paths():
 def test_samples_are_processed_by_the_orchestrator():
     assert request("/api/demo") == (200, run(DEMO))
     assert request("/api/cases") == (200, run(PACK))
+
+
+def test_demo_exposes_measured_stages_and_fraud_rule_results():
+    status, rows = request("/api/cases?trace=1")
+    assert status == 200
+    for row in rows:
+        trace = row["execution"]
+        assert trace["elapsed_ms"] >= 0 and trace["shared_ms"] >= 0
+        assert all(step["ms"] >= 0 for step in trace["stages"])
+    assert [step["id"] for step in rows[0]["execution"]["stages"]][-2:] == ["evidence", "decision"]
+    assert rows[1]["decision"]["route"] == "human_review"
+    assert all(check["status"] == "skipped" for check in rows[1]["execution"]["fraud_checks"])
+    assert sum(check["points"] for check in rows[2]["execution"]["fraud_checks"]) == 1
+    assert rows[2]["decision"]["route"] == "fraud_review"
+
+
+def test_rejection_and_evaluation_are_executable_examples():
+    status, [row] = request("/api/error")
+    assert status == 200 and row["error"] == "invalid_input"
+    assert row["execution"]["stages"][-1]["id"] == "form"
+    assert row["execution"]["stages"][-1]["status"] == "error"
+    status, evaluation = request("/api/evaluation")
+    assert status == 200 and evaluation["error_probe"]["ok"]
+    assert len(evaluation["checks"]) == evaluation["latency"]["n"] == 4
+    for check in evaluation["checks"]:
+        assert check["decision_ok"] and check["route_ok"] and check["required_citations_ok"]
+        assert check["citations_resolved"] == check["citation_count"] > 0
+
+
+def test_vision_benchmark_exposes_saved_predictions_without_requiring_local_images():
+    status, benchmark = request("/api/vision-benchmark")
+    assert status == 200
+    assert [(model["exact_matches"], model["paired"]) for model in benchmark["models"]] == [(22, 99), (9, 99)]
+    samples = {sample["id"]: sample for sample in benchmark["samples"]}
+    assert samples["model-error"]["outputs"]["Qwen"]["error"]
+    assert benchmark_photo("agreement").stem == samples["agreement"]["sha256"]
+    assert request("/benchmark-photo/../README.md")[0] == 404
 
 
 def test_missing_estimate_stays_visible_in_the_report():

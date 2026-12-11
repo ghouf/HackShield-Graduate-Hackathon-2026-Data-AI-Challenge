@@ -1,0 +1,194 @@
+.demo-nav {background: #fff; border-bottom: 1px solid var(--line)}
+.demo-nav nav {display: flex; gap: 24px; overflow-x: auto; scrollbar-width: thin}
+.demo-nav a {display: flex; align-items: center; gap: 8px; padding: 13px 0 12px; border-bottom: 2px solid transparent; white-space: nowrap; color: #4d5d73; text-decoration: none; font-size: 14px; font-weight: 600}
+.demo-nav a svg {width: 16px; height: 16px}
+.demo-nav a:hover, .demo-nav a[aria-current] {color: var(--primary)}
+.demo-nav a[aria-current] {border-color: var(--primary)}
+.demo-nav a:focus-visible, .text-link:focus-visible, a.btn:focus-visible {outline: 2px solid var(--primary); outline-offset: 3px}
+a.btn {text-decoration: none}
+.demo-heading {display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px}
+.demo-heading p {color: var(--dim); margin-top: 7px}
+.demo-heading .btn {flex: 0 0 auto}
+.demo-panel {padding: 23px; margin-bottom: 18px}
+.demo-panel h2, .stage-details h2 {font-size: 19px; font-weight: 670; line-height: 1.25; letter-spacing: -.35px}
+.demo-panel h2 + p {margin-top: 9px}
+.demo-muted {color: var(--dim); font-size: 14px; line-height: 1.55}
+.demo-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 14px; margin: 0 0 19px}
+.demo-stat {padding: 15px 17px; display: flex; flex-direction: column; gap: 3px; min-width: 0}
+.demo-stat > span {font-size: 12.5px; font-weight: 630; color: #53627a}
+.demo-stat strong {font-size: 23px; font-weight: 700; letter-spacing: -.5px; line-height: 1.26; overflow-wrap: anywhere}
+.demo-stat small {color: var(--dim); font-size: 12px; line-height: 1.45; margin-top: 2px}
+.demo-columns {display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: start}
+.demo-columns > * {min-width: 0}
+.danger {background: #fde8e8; color: #9d2734}
+.decision-banner {display: flex; align-items: center; justify-content: space-between; gap: 23px; padding: 24px 26px; margin-bottom: 17px; border: 1px solid currentColor}
+.decision-banner.positive {border-color: #c9e9dd}
+.decision-banner.negative {border-color: #f2caca}
+.decision-banner.attention {border-color: #f0deb0}
+.decision-banner h2 {display: flex; align-items: center; gap: 10px; margin: 4px 0 5px; font-size: 29px; letter-spacing: -.85px; line-height: 1.2}
+.decision-banner h2 svg {width: 24px; height: 24px}
+.decision-banner p {color: var(--ink); max-width: 680px}
+.banner-value {display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex: 0 0 auto}
+.banner-value b {font-size: clamp(19px, 3vw, 28px); letter-spacing: -.65px}
+.banner-value span {font-size: 12px; font-weight: 600}
+.citation-list {display: grid; gap: 9px; margin-top: 14px}
+.citation-card {display: grid; gap: 5px; padding: 12px 13px; width: 100%; min-width: 0; border-radius: 9px; border: 1px solid var(--line); text-align: left; background: #fafbfe}
+.citation-card:hover {border-color: #c4bbfa; background: #f7f5ff}
+.citation-title {display: flex; align-items: center; gap: 8px; flex-wrap: wrap}
+.citation-title code {color: var(--purple); background: #eeebff; padding: 2px 5px; border-radius: 4px}
+.citation-title strong {font-size: 14px}
+.citation-title svg {margin-left: auto; width: 15px; color: #6d5ece}
+.source-reference {font: 12px/1.5 Consolas, monospace; color: #53627b; overflow-wrap: anywhere}
+.citation-excerpt {color: #526078; font-size: 13px; line-height: 1.45}
+.score-heading {display: flex; gap: 10px; align-items: center; margin: 9px 0 3px}
+.score-heading > strong {font-size: 24px; letter-spacing: -.65px}
+.fraud-progress {display: block; appearance: none; width: 100%; height: 7px; border: 0; border-radius: 9px; background: #e9ecf4; margin: 10px 0 12px; overflow: hidden}
+.fraud-progress::-webkit-progress-bar {background: #e9ecf4}
+.fraud-progress::-webkit-progress-value {background: #6457dc; border-radius: 9px}
+.fraud-progress::-moz-progress-bar {background: #6457dc; border-radius: 9px}
+.signal-row, .risk-item {border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px}
+.signal-heading {display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 4px}
+.signal-row > p, .risk-item > p {font-size: 13.5px; color: #44546b; margin-top: 4px}
+.observed {font-weight: 580}
+.rule-link {margin-top: 14px; color: var(--dim); font-size: 13px}
+.unresolved {color: #9d2734}
+.trace-reason {white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 Consolas, monospace; margin: 12px 0; padding: 12px; color: #7d313b; background: #fff2f3; border-radius: 8px}
+.case-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px}
+.case-card {padding: 17px; display: flex; flex-direction: column; gap: 7px}
+.case-card h2 {font-size: 18px; line-height: 1.25; letter-spacing: -.35px}
+.case-card p {color: var(--dim); font-size: 13.5px; margin-bottom: 7px}
+.case-card .btn {align-self: flex-start; margin-top: auto; height: 37px; font-size: 13px}
+.case-card .btn svg {width: 15px}
+.case-top {display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px}
+.case-top .tile {flex-shrink: 0}
+.case-id {color: var(--dim)}
+.case-link, .text-link {color: var(--purple); font-weight: 650; text-decoration: none}
+.case-link:hover, .text-link:hover {text-decoration: underline}
+.table-scroll {overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; margin-top: 14px}
+.demo-table {width: 100%; text-align: left; border-collapse: collapse; font-size: 13.5px; min-width: max-content; font-variant-numeric: tabular-nums}
+.demo-table th, .demo-table td {padding: 10px 12px}
+.demo-table th {font-size: 12.5px; background: #f4f6fb; color: #465571; font-weight: 650}
+.demo-table td {border-top: 1px solid var(--line)}
+.table-note {margin: 11px 0 0}
+.table-note + .source-reference {margin-top: 8px}
+.page-loading {display: flex; align-items: center; gap: 12px; color: var(--dim)}
+.cost-calculator {margin-top: 12px}
+.cost-inputs {display: flex; flex-wrap: wrap; gap: 10px}
+.cost-inputs label {display: flex; flex-direction: column; gap: 4px; color: #4e5d75; font-size: 13px}
+.demo-input {font: inherit; width: 125px; padding: 5px 8px; border: 1px solid #d5deeb; border-radius: 6px; color: var(--ink)}
+.cost-calculator .field {margin: 13px 0 8px}
+.cost-result {font-variant-numeric: tabular-nums}
+.risk-item:first-child {border-top: 0; padding-top: 0}
+.execution-grid {display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 285px); gap: 15px; align-items: start}
+.flow-frame, .stage-details {min-width: 0}
+.flow-toolbar, .flow-foot {background: #fff; padding: 11px 13px; color: #576782; font-size: 12px}
+.flow-toolbar {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px}
+.flow-legend, .flow-tools {display: flex; flex-wrap: wrap; gap: 6px; align-items: center}
+.flow-legend .pill {font-size: 11.5px}
+.zoom-btn {width: 26px; height: 27px; font-size: 16px}
+.zoom-value {min-width: 36px; text-align: center; font-variant-numeric: tabular-nums}
+.small-btn {height: 27px; padding: 0 8px; font-size: 11.5px; border-radius: 6px}
+.flow-foot {border-top: 1px solid var(--line)}
+.flow-viewport {height: clamp(290px, 46vh, 430px); background: #f7f8fc radial-gradient(#c7cfe1 1px, transparent 1px) 0 0 / 16px 16px; overflow: auto; border-top: 1px solid var(--line); cursor: grab}
+.flow-viewport.dragging {cursor: grabbing; user-select: none}
+.flow-ground {position: relative; overflow: hidden}
+.flow-stage {position: absolute; top: 0; left: 0; width: 998px; height: 390px; transform-origin: 0 0}
+.flow-connections {width: 998px; height: 390px; position: absolute; inset: 0; pointer-events: none}
+.flow-node {display: grid; grid-template-rows: 1fr auto; position: absolute; width: 134px; height: 72px; padding: 8px; border: 1.5px solid #c7d0df; border-left: 3px solid #aeb8ca; border-radius: 10px; background: #fff; color: var(--ink); box-shadow: 0 3px 8px #2130500c}
+.flow-node.ok {border-left-color: #189469}
+.flow-node.warn {border-left-color: #ce861e}
+.flow-node.danger {border-left-color: #bd3b52}
+.flow-node.neutral {background: #f4f6fa; box-shadow: none}
+.flow-node:hover, .flow-node[aria-pressed=true] {border-color: #7868e6; box-shadow: 0 0 0 2px #8779e13c}
+.node-top, .node-bottom, .stage-title {display: flex; align-items: center; gap: 7px}
+.node-top svg {color: var(--purple); width: 17px;height: 17px}
+.node-top strong {font-size: 14px; line-height: 1.1; font-weight: 680}
+.node-bottom {justify-content: space-between; font-size: 11.5px; color: #586982; white-space: nowrap}
+.node-bottom small {font-size: 11px}
+.stage-details {padding: 15px; min-height: 180px; overflow-wrap: anywhere}
+.stage-title {margin-bottom: 8px}
+.stage-title .tile {width: 32px; height: 32px}
+.stage-details .demo-muted, .stage-details .field, .stage-details .note, .stage-details .text-link {margin-top: 8px}
+.stage-details .note {padding: 8px; border-radius: 7px; font-size: 13px}
+.stage-details .field, .stage-details .text-link {font-size: 13px}
+.stage-details .text-link {display: block}
+.stage-details h3 {margin-top: 12px}
+.stage-files {list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px}
+.stage-files li {display: flex; flex-direction: column; gap: 2px; padding: 5px 0; border-bottom: 1px solid var(--faint)}
+.stage-files small {color: var(--dim)}
+@media(max-width: 960px) {
+  .case-grid {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .execution-grid {grid-template-columns: minmax(0, 1fr)}
+}
+@media(max-width: 700px) {
+  .demo-nav nav {gap: 17px}
+  .demo-nav a {font-size: 13px}
+  .demo-heading {flex-wrap: wrap; margin-bottom: 17px}
+  .demo-heading .btn {height: 36px; font-size: 13px}
+  .demo-columns {grid-template-columns: minmax(0, 1fr); gap: 0}
+  .demo-stat {padding: 12px}
+  .demo-stats {grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px}
+  .demo-stat strong {font-size: 19px}
+  .demo-panel {padding: 15px}
+  .decision-banner {flex-direction: column; align-items: flex-start; padding: 16px; gap: 9px}
+  .banner-value {align-items: flex-start; text-align: left}
+  .case-grid {gap: 9px}
+  .case-card {padding: 11px}
+  .case-card h2 {font-size: 15px}
+  .case-card .btn {height: auto; min-height: 35px; white-space: normal; padding: 5px 7px; gap: 4px}
+  .case-top .tile {width: 27px; height: 28px}
+  .case-top .pill {padding-inline: 5px}
+}
+@media(max-width: 370px) {
+  .case-grid {grid-template-columns: minmax(0, 1fr)}
+}
+
+.model-grid, .photo-showcase {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:20px}
+.model-card {padding:24px; border-top:3px solid var(--model); overflow:hidden; --model:#12695c; --tint:#edf8f4}
+.model-card.qwen {--model:#5142c5; --tint:#f2efff}
+.model-top,.model-headline,.photo-result-head,.execution-actions,.showcase-footer {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.model-top h2 {font-size:19px}
+.model-top .pill {margin-left:auto}
+.model-headline {gap:12px; margin:13px 0 16px; color:var(--model)}
+.model-headline strong {font-size:clamp(39px,7vw,64px); line-height:1; letter-spacing:-.06em; font-variant-numeric:tabular-nums}
+.model-headline span {align-self:flex-end; padding-bottom:5px; font-size:13px; font-weight:650}
+.model-bar {margin-top:9px; font-size:13px}
+.model-bar > div {display:flex; justify-content:space-between; gap:8px}
+.model-meter {appearance:none; width:100%; height:7px; border:0; border-radius:20px; overflow:hidden; background:var(--tint)}
+.model-meter::-webkit-progress-bar {background:var(--tint)}
+.model-meter::-webkit-progress-value {background:var(--model); border-radius:20px}
+.model-meter::-moz-progress-bar {background:var(--model); border-radius:20px}
+.model-stats,.decision-benchmark-stats {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0 0; padding:15px 0 0; border-top:1px solid var(--line)}
+.model-stats dt,.decision-benchmark-stats dt {color:var(--dim); font-size:12px; line-height:1.3}
+.model-stats dd,.decision-benchmark-stats dd {margin:2px 0 0; font-weight:720; font-size:19px; line-height:1.15; font-variant-numeric:tabular-nums}
+.model-stats small,.decision-benchmark-stats small {font-size:11px; color:var(--dim)}
+.decision-benchmark {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px 24px; padding:18px 23px; margin-bottom:20px}
+.decision-benchmark h2 {font-size:18px}
+.decision-benchmark-stats {grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; padding:0; gap:18px; border:0}
+.photo-showcase {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start}
+.photo-showcase .demo-panel {margin-bottom:0}
+.photo-selector {display:flex; flex-wrap:wrap; gap:8px; margin-bottom:15px}
+.photo-selector button {border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 12px; font-size:13px}
+.photo-selector button[aria-pressed=true] {background:#eeebff; border-color:#b8adf6; color:#4634bc}
+.photo-figure {margin:0; overflow:hidden; background:#141926}
+.benchmark-photo {display:block; width:100%; height:clamp(255px,45vh,445px); object-fit:contain}
+.photo-figure figcaption {display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; padding:13px 16px; background:#fff}
+.photo-figure figcaption span {font-size:12px; color:var(--dim); overflow-wrap:anywhere}
+.photo-unavailable {padding:44px 24px; color:#e8edf9}
+.photo-result {margin-top:15px; padding-top:13px; border-top:1px solid var(--line)}
+.photo-result-head {justify-content:space-between}
+.photo-result-head h3 {font-size:14px; font-weight:700}
+.photo-tags {display:flex; flex-wrap:wrap; gap:5px; margin-top:6px}
+.missed-labels {margin-top:5px; font-size:12px}
+.showcase-footer {justify-content:space-between; margin-bottom:22px}
+.stage-photo {display:grid; justify-items:start; gap:5px; border-top:1px solid var(--line); padding-top:10px; margin-top:10px}
+.stage-photo .preview {width:100%; max-height:145px; object-fit:contain; background:#f3f5fa; border-radius:6px}
+.stage-photo strong {font-size:12px}
+.stage-photo .demo-muted {margin-top:0; font-size:12px}
+@media(max-width:740px) {
+  .model-grid,.photo-showcase {grid-template-columns:minmax(0,1fr)}
+  .model-card {padding:17px}
+  .model-top {gap:6px}
+  .model-stats {gap:7px}
+  .model-stats dd {font-size:16px}
+}

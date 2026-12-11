@@ -1,0 +1,246 @@
+{
+  "run_id": "20261211-212557-3e0c3f",
+  "source": "VehiDE",
+  "models": [
+    {
+      "model": "YOLO11n-seg",
+      "attempted": 100,
+      "completed": 100,
+      "paired": 99,
+      "negative_photos": 0,
+      "precision": 0.825,
+      "recall": 0.21153846153846154,
+      "f1": 0.336734693877551,
+      "median_seconds": 0.06748460000380874,
+      "p95_seconds": 0.161557829985395,
+      "exact_matches": 22
+    },
+    {
+      "model": "Qwen3-VL 2B",
+      "attempted": 100,
+      "completed": 99,
+      "paired": 99,
+      "negative_photos": 0,
+      "precision": 0.4199134199134199,
+      "recall": 0.6217948717948718,
+      "f1": 0.5012919896640827,
+      "median_seconds": 8.770925599965267,
+      "p95_seconds": 9.614630449947436,
+      "exact_matches": 9
+    }
+  ],
+  "prepared_counts": {
+    "train": 1600,
+    "val": 199,
+    "test": 100
+  },
+  "seed": 57,
+  "epochs": 5,
+  "device": "NVIDIA GeForce GTX 1660 Ti",
+  "classes": [
+    "broken_glass",
+    "broken_light",
+    "dent",
+    "missing_part",
+    "paint_scratch",
+    "puncture",
+    "tear"
+  ],
+  "yolo_confidence": 0.25,
+  "mask_metrics": {
+    "mask_mAP50": 0.14796107547394557,
+    "mask_mAP50_95": 0.06455141270220965
+  },
+  "paired_f1_delta_ci95": [
+    -0.26264177199328337,
+    -0.06267839981893174
+  ],
+  "smoke_holdout_skipped": 12,
+  "qwen_digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+  "samples": [
+    {
+      "id": "agreement",
+      "title": "Both models matched",
+      "sha256": "628c5bf6977d004474e9243a446730ba8b6ff1ddc93316a65adcaef8899c4a00",
+      "source": "02012020_113634image267806.jpg",
+      "truth": [
+        "paint_scratch"
+      ],
+      "outputs": {
+        "YOLO": {
+          "classes": [
+            "paint_scratch"
+          ],
+          "seconds": 0.05829050007741898,
+          "error": null
+        },
+        "Qwen": {
+          "classes": [
+            "paint_scratch"
+          ],
+          "seconds": 8.351588999968953,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "qwen-match",
+      "title": "Qwen found both labels",
+      "sha256": "b9922f4c2e0ae4c5d03411c3943e9600d4a41a274c96fe8ce014785219d09c66",
+      "source": "06012020_094828image737592.jpg",
+      "truth": [
+        "dent",
+        "paint_scratch"
+      ],
+      "outputs": {
+        "YOLO": {
+          "classes": [],
+          "seconds": 0.061032500001601875,
+          "error": null
+        },
+        "Qwen": {
+          "classes": [
+            "dent",
+            "paint_scratch"
+          ],
+          "seconds": 8.43726160004735,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "yolo-match",
+      "title": "YOLO avoided an extra label",
+      "sha256": "3f44be76128b4a5a164a30c8894c99092083f22d417140ea4b7ce7082946b79f",
+      "source": "31012020_091550image860658.jpg",
+      "truth": [
+        "broken_glass"
+      ],
+      "outputs": {
+        "YOLO": {
+          "classes": [
+            "broken_glass"
+          ],
+          "seconds": 0.04372850002255291,
+          "error": null
+        },
+        "Qwen": {
+          "classes": [
+            "broken_glass",
+            "dent"
+          ],
+          "seconds": 9.035461999941617,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "model-error",
+      "title": "Qwen returned an error",
+      "sha256": "1b7cc51dc354b8f94b8f1699f81a84420351d8998bec504cc3131894e2446184",
+      "source": "16012020_144444image857220.jpg",
+      "truth": [
+        "dent",
+        "paint_scratch"
+      ],
+      "outputs": {
+        "YOLO": {
+          "classes": [],
+          "seconds": 0.06532410008367151,
+          "error": null
+        },
+        "Qwen": {
+          "classes": null,
+          "seconds": 8.498109600041062,
+          "error": "Ollama returned HTTP 500."
+        }
+      }
+    }
+  ],
+  "per_class": [
+    {
+      "model": "YOLO",
+      "damage_type": "broken_glass",
+      "positive_photos": 14,
+      "f1": 0.6956521739130435
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "broken_light",
+      "positive_photos": 15,
+      "f1": 0.0
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "dent",
+      "positive_photos": 26,
+      "f1": 0.26666666666666666
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "missing_part",
+      "positive_photos": 20,
+      "f1": 0.625
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "paint_scratch",
+      "positive_photos": 48,
+      "f1": 0.3389830508474576
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "puncture",
+      "positive_photos": 11,
+      "f1": 0.0
+    },
+    {
+      "model": "YOLO",
+      "damage_type": "tear",
+      "positive_photos": 22,
+      "f1": 0.08695652173913043
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "broken_glass",
+      "positive_photos": 14,
+      "f1": 0.6060606060606061
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "broken_light",
+      "positive_photos": 15,
+      "f1": 0.21052631578947367
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "dent",
+      "positive_photos": 26,
+      "f1": 0.43859649122807015
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "missing_part",
+      "positive_photos": 20,
+      "f1": 0.7222222222222222
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "paint_scratch",
+      "positive_photos": 48,
+      "f1": 0.75
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "puncture",
+      "positive_photos": 11,
+      "f1": 0.2222222222222222
+    },
+    {
+      "model": "Qwen",
+      "damage_type": "tear",
+      "positive_photos": 22,
+      "f1": 0.2857142857142857
+    }
+  ]
+}
