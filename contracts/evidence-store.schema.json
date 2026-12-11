@@ -3,6 +3,29 @@
   "title": "VeriClaim EvidenceStore",
   "type": "object",
   "required": ["claim_id", "domain", "evidences", "fraud", "consistency"],
+  "$defs": {
+    "comparison_status": {
+      "enum": ["match", "partial_match", "possible_mismatch", "insufficient_evidence"]
+    },
+    "severity": { "enum": ["minor", "moderate", "severe"] },
+    "damage_check": {
+      "type": "object",
+      "required": [
+        "parts_status", "severity_status", "photo_parts", "document_parts",
+        "photo_severities", "document_severity", "photo_evidence_ids", "document_evidence_id"
+      ],
+      "properties": {
+        "parts_status": { "$ref": "#/$defs/comparison_status" },
+        "severity_status": { "$ref": "#/$defs/comparison_status" },
+        "photo_parts": { "type": "array", "items": { "type": "string" } },
+        "document_parts": { "type": "array", "items": { "type": "string" } },
+        "photo_severities": { "type": "array", "items": { "$ref": "#/$defs/severity" } },
+        "document_severity": { "anyOf": [{ "$ref": "#/$defs/severity" }, { "type": "null" }] },
+        "photo_evidence_ids": { "type": "array", "items": { "type": "string" } },
+        "document_evidence_id": { "type": "string" }
+      }
+    }
+  },
   "properties": {
     "claim_id": { "type": "string" },
     "domain": { "type": "string", "enum": ["auto"] },
@@ -27,6 +50,16 @@
       "properties": {
         "score": { "type": "number", "minimum": 0, "maximum": 1 },
         "signals": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "damage_comparison": {
+      "type": "object",
+      "required": ["model", "claim_form", "repair_estimate", "issues"],
+      "properties": {
+        "model": { "type": "string" },
+        "claim_form": { "$ref": "#/$defs/damage_check" },
+        "repair_estimate": { "$ref": "#/$defs/damage_check" },
+        "issues": { "type": "array", "items": { "type": "string" } }
       }
     },
     "consistency": {

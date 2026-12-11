@@ -1,0 +1,170 @@
+[
+  {
+    "decision": {
+      "claim_id": "CLM-SYN-057",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "fraud_signals": [],
+      "eligible_amount_eur": 626.0,
+      "citations": [
+        "ev-form",
+        "ev-policy",
+        "ev-estimate",
+        "C-01",
+        "C-05"
+      ],
+      "confidence": 1.0,
+      "needs_human_review": false,
+      "explanation": "Covered collision under C-01. Estimate 876.00 EUR, deductible 250.0 EUR under C-05, eligible 626.00 EUR."
+    },
+    "evidence_store": {
+      "claim_id": "CLM-SYN-057",
+      "domain": "auto",
+      "evidences": [
+        {
+          "evidence_id": "ev-form",
+          "source_type": "form",
+          "source_ref": "claim.json#",
+          "claim": "collision on 2026-12-03, declared amount 876.0 EUR. I was reversing out of a parking space when the left rear door brushed a white-painted concrete pillar. I found a shallow dent and two long white scrapes low on the door, just ahead of the rear wheel. The door still opens and closes normally.",
+          "confidence": 1.0,
+          "attributes": {
+            "incident": {
+              "date": "2026-12-03",
+              "type": "collision",
+              "description": "I was reversing out of a parking space when the left rear door brushed a white-painted concrete pillar. I found a shallow dent and two long white scrapes low on the door, just ahead of the rear wheel. The door still opens and closes normally."
+            },
+            "policy_id": "POL-SYN-057",
+            "estimated_amount_eur": "876.0"
+          }
+        },
+        {
+          "evidence_id": "ev-policy",
+          "source_type": "contract",
+          "source_ref": "policy.json#",
+          "claim": "Policy POL-SYN-057 covers collision_damage, theft, glass from 2026-01-01 to 2026-12-31, deductible 250.0 EUR.",
+          "confidence": 1.0,
+          "attributes": {
+            "policy_id": "POL-SYN-057",
+            "coverage": [
+              "collision_damage",
+              "theft",
+              "glass"
+            ],
+            "deductible_eur": "250.0",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31"
+          }
+        },
+        {
+          "evidence_id": "ev-estimate",
+          "source_type": "pdf",
+          "source_ref": "repair-estimate.pdf",
+          "claim": "Estimate DEV-2026-057 dated 2026-12-04 totals 876.00 EUR.",
+          "confidence": 1.0,
+          "attributes": {
+            "reference": "DEV-2026-057",
+            "zone": "Porte arri\u00e8re gauche, partie basse",
+            "amount_eur": "876.00",
+            "quote_date": "2026-12-04"
+          }
+        },
+        {
+          "evidence_id": "ev-clause-c-03",
+          "source_type": "contract",
+          "source_ref": "policy-terms.md#C-03",
+          "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+          "confidence": 1.0,
+          "attributes": {
+            "clause_id": "C-03"
+          }
+        },
+        {
+          "evidence_id": "ev-clause-c-01",
+          "source_type": "contract",
+          "source_ref": "policy-terms.md#C-01",
+          "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+          "confidence": 1.0,
+          "attributes": {
+            "clause_id": "C-01"
+          }
+        },
+        {
+          "evidence_id": "ev-clause-c-04",
+          "source_type": "contract",
+          "source_ref": "policy-terms.md#C-04",
+          "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+          "confidence": 1.0,
+          "attributes": {
+            "clause_id": "C-04"
+          }
+        },
+        {
+          "evidence_id": "ev-clause-c-05",
+          "source_type": "contract",
+          "source_ref": "policy-terms.md#C-05",
+          "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+          "confidence": 1.0,
+          "attributes": {
+            "clause_id": "C-05"
+          }
+        }
+      ],
+      "fraud": {
+        "score": 0.0,
+        "signals": []
+      },
+      "consistency": {
+        "status": "consistent",
+        "issues": []
+      }
+    },
+    "documents": [
+      {
+        "path": "claim.json",
+        "role": "claim_form",
+        "format": "json",
+        "status": "extracted"
+      },
+      {
+        "path": "photos/left-rear-detail.png",
+        "role": "damage_photo",
+        "format": "png",
+        "status": "metadata_only",
+        "metadata": {
+          "width": 1672,
+          "height": 941
+        }
+      },
+      {
+        "path": "photos/left-rear-overview.png",
+        "role": "damage_photo",
+        "format": "png",
+        "status": "metadata_only",
+        "metadata": {
+          "width": 1448,
+          "height": 1086
+        }
+      },
+      {
+        "path": "policy-terms.md",
+        "role": "contract",
+        "format": "md",
+        "status": "extracted"
+      },
+      {
+        "path": "policy.json",
+        "role": "insurance_policy",
+        "format": "json",
+        "status": "extracted"
+      },
+      {
+        "path": "repair-estimate.pdf",
+        "role": "repair_estimate",
+        "format": "pdf",
+        "status": "extracted"
+      }
+    ]
+  }
+]

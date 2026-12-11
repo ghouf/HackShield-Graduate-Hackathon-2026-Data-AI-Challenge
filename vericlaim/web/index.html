@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claim inspector · VeriClaim</title>
+  <link rel="icon" href="/shield.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <div class="brand"><img src="/shield.svg" alt="" width="31" height="34">VeriClaim</div>
+      <div class="bar-tools">
+        <span class="local"><i></i>Local processing</span>
+        <button id="help" class="plain"><span data-icon="help"></span>How to test</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1>Claim inspector</h1>
+        <p>Drop a claim folder here or choose one from your device.</p>
+      </div>
+      <div class="controls">
+        <details id="samples">
+          <summary class="btn"><span data-icon="layers"></span>Sample cases<span data-icon="down"></span></summary>
+          <div class="menu">
+            <button data-sample="demo"><b>Parking garage collision</b><small>PDF estimate and two damage photos</small></button>
+            <div class="menu-label">Hackathon test cases</div>
+            <button data-sample="0">01 <b>Matching evidence</b></button>
+            <button data-sample="1">02 <b>Missing estimate</b></button>
+            <button data-sample="2">03 <b>Conflicting amounts</b></button>
+            <button data-sample="3">04 <b>Mechanical failure</b></button>
+          </div>
+        </details>
+        <button class="btn primary" id="upload"><span data-icon="upload"></span>Upload folder</button>
+        <input type="file" id="folder" webkitdirectory multiple hidden aria-label="Choose claim folder">
+      </div>
+    </section>
+    <div id="notice" role="alert" hidden></div>
+    <div id="busy" role="status"><span class="spinner"></span>Processing claim files…</div>
+    <div id="workspace" hidden>
+      <a id="jump" href="#decision"></a>
+      <div class="card inspection">
+        <div id="claim"></div>
+        <div class="tabs" role="group" aria-label="Inspection view">
+          <button id="filesTab" aria-pressed="true"><span data-icon="route"></span>File routing<span class="count"></span></button>
+          <button id="factsTab" aria-pressed="false"><span data-icon="database"></span>EvidenceStore<span class="count"></span></button>
+          <button id="compareTab" aria-pressed="false" hidden>Photo comparison</button>
+        </div>
+        <section id="filesView" aria-label="File routing"></section>
+        <section id="factsView" aria-label="Extracted evidence" hidden></section>
+        <section id="compareView" aria-label="Photo comparison" hidden></section>
+      </div>
+      <aside id="decision" class="card" aria-label="Final decision" aria-live="polite" tabindex="-1"></aside>
+    </div>
+    <noscript>Enable JavaScript to inspect a claim.</noscript>
+  </main>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <div class="dialog-head"><h2 id="detailTitle"></h2><button id="close" class="square" aria-label="Close"><span data-icon="x"></span></button></div>
+    <div id="detailBody"></div>
+  </dialog>
+  <div id="drop" hidden><span data-icon="folder"></span>Drop one claim folder to inspect it</div>
+</body>
+</html>

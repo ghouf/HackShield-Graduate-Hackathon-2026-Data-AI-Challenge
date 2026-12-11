@@ -1,0 +1,30 @@
+{
+  "claim_id": "CLM-SYN-057",
+  "synthetic": true,
+  "domain": "auto",
+  "policy_id": "POL-SYN-057",
+  "declared_at": "2026-12-04T15:10:00+01:00",
+  "reported_by": "policyholder",
+  "vehicle": {
+    "vehicle_id": "VEH-SYN-057",
+    "body_style": "Five-door compact hatchback",
+    "model_year": 2021,
+    "colour": "Metallic petrol blue",
+    "odometer_km": 58420
+  },
+  "incident": {
+    "date": "2026-12-03",
+    "time_local": "18:20",
+    "type": "collision",
+    "location": "Parking des Dunes, level B1, bay 42 (fictional)",
+    "description": "I was reversing out of a parking space when the left rear door brushed a white-painted concrete pillar. I found a shallow dent and two long white scrapes low on the door, just ahead of the rear wheel. The door still opens and closes normally.",
+    "injuries_reported": false,
+    "other_vehicle_involved": false
+  },
+  "estimated_amount_eur": 876.00,
+  "attachments": [
+    { "path": "repair-estimate.pdf" },
+    { "path": "photos/left-rear-overview.png" },
+    { "path": "photos/left-rear-detail.png" }
+  ]
+}
